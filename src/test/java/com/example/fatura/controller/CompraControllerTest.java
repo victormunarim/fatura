@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,7 +46,7 @@ class CompraControllerTest {
 
     @Test
     void deveDevolverACategoriasComTotalEPercentual() throws Exception {
-        mockMvc.perform(get("/compras/distribuicao"))
+        mockMvc.perform(get("/compras/distribuicao").with(oauth2Login()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].categoria").value("Pix"))
@@ -59,7 +60,7 @@ class CompraControllerTest {
     void deveDevolver404QuandoNaoHaGastos() throws Exception {
         compraRepository.deleteAll(); // banco vazio
 
-        mockMvc.perform(get("/compras/distribuicao"))
+        mockMvc.perform(get("/compras/distribuicao").with(oauth2Login()))
                 .andExpect(status().isNotFound());
     }
 
@@ -69,7 +70,7 @@ class CompraControllerTest {
         compraRepository.deleteAll();
         salvarCompra("Rendimento", "100.00"); // só entrada, nenhum gasto
 
-        mockMvc.perform(get("/compras/distribuicao"))
+        mockMvc.perform(get("/compras/distribuicao").with(oauth2Login()))
                 .andExpect(status().isNotFound());
     }
 
@@ -77,10 +78,10 @@ class CompraControllerTest {
     @Test
     void deveProcessarAFaturaEDevolverADistribuicaoDosGastos() throws Exception {
         compraRepository.deleteAll(); // começa sem nenhuma compra
-        mockMvc.perform(post("/faturas"))
+        mockMvc.perform(post("/faturas").with(oauth2Login()))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/compras/distribuicao"))
+        mockMvc.perform(get("/compras/distribuicao").with(oauth2Login()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].categoria").isNotEmpty())
                 .andExpect(jsonPath("$[0].percentual").isNumber());
