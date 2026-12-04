@@ -286,6 +286,19 @@ Uma fatura tem várias compras; cada compra pertence a uma fatura (chave estrang
 | WebSocket | /ws | — | Conexão estabelecida e streaming de mensagens (`COMPRAS_JSON:`) | — |
 | Web UI | /index.html | — | `200` página de monitoramento ao vivo | — |
 
+### Limite de requisições
+
+O acesso à API é regulado com bucket4j, com reabastecimento contínuo do balde (equivalente ao balde furado).
+
+| Perfil | Requisições | Limite padrão | Propriedade |
+|---|---|---|---|
+| Global | todas as limitadas, somando os clientes | 100/min | `ratelimit.global-por-minuto` |
+| Leitura (por IP) | `GET /compras/**` | 30/min | `ratelimit.leitura-por-minuto` |
+| Pesado (por IP) | `POST /faturas`, `DELETE /faturas/deleta`, conexão em `/ws` | 5/min | `ratelimit.pesado-por-minuto` |
+
+Ao exceder o limite, a resposta é `429` com o cabeçalho `Retry-After` (em segundos).
+A página estática, o Swagger UI e o console H2 não são limitados.
+
 ### Documentação da API (OpenAPI)
 
 - Swagger UI (com a aplicação rodando): http://localhost:8080/swagger-ui/index.html
